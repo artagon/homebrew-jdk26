@@ -5,14 +5,27 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   validate-syntax:
     runs-on: macos-14
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
 
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@c39f0335940fb3214046dce5a5d2f94ed275ab4b
+
+      - name: Install validation tools
+        run: brew install actionlint bats-core shellcheck
+
+      - name: Lint workflows and shell scripts
+        run: |
+          actionlint .github/workflows/*.yml
+          shellcheck scripts/test.sh tests/formula_contract.bats
 
       - name: Validate cask syntax
         run: |
@@ -25,16 +38,28 @@ jobs:
 
       - name: Validate formula syntax
         run: |
-          brew style Formula/jdk26ea.rb
-          ruby -c Formula/jdk26ea.rb
+          brew style Formula/*.rb
+          for formula in Formula/*.rb; do
+            ruby -c "$formula"
+          done
+
+      - name: Validate formula compatibility contract
+        run: bats tests/formula_contract.bats
+
+      - name: Validate workflow security contracts
+        run: |
+          ruby tests/workflow_security_test.rb
+          ruby tests/bottle_artifact_validator_test.rb
 
   test-install-macos:
     strategy:
       matrix:
-        os: [macos-13, macos-14]
+        os: [macos-14, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
 
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@c39f0335940fb3214046dce5a5d2f94ed275ab4b
@@ -79,6 +104,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
+        with:
+          persist-credentials: false
 
       - name: Set up Homebrew
         uses: Homebrew/actions/setup-homebrew@c39f0335940fb3214046dce5a5d2f94ed275ab4b
@@ -115,7 +142,8 @@ jobs:
 
       - name: Test JAVA_HOME setup
         run: |
-          export JAVA_HOME="$(brew --prefix jdk26ea)"
+          JAVA_HOME="$(brew --prefix jdk26ea)"
+          export JAVA_HOME
           echo "JAVA_HOME=$JAVA_HOME"
           echo "Testing java compiler and runtime..."
           "$JAVA_HOME/bin/java" -version
@@ -123,7 +151,8 @@ jobs:
 
       - name: Test basic Java functionality
         run: |
-          export JAVA_HOME="$(brew --prefix jdk26ea)"
+          JAVA_HOME="$(brew --prefix jdk26ea)"
+          export JAVA_HOME
           export PATH="$JAVA_HOME/bin:$PATH"
 
           # Create and compile a test program
@@ -146,24 +175,29 @@ jobs:
 
   validation-status:
     name: Validation Status
+    if: ${{ always() }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     needs:
       - validate-syntax
       - test-install-macos
       - test-install-linux
     steps:
       - name: Confirm completion
-        run: echo "✅ All validation jobs completed successfully."
-
-      - name: Publish Validate status for branch protection
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          VALIDATE_SYNTAX_RESULT: ${{ needs.validate-syntax.result }}
+          TEST_INSTALL_MACOS_RESULT: ${{ needs.test-install-macos.result }}
+          TEST_INSTALL_LINUX_RESULT: ${{ needs.test-install-linux.result }}
         run: |
-          gh api \
-            --method POST \
-            "repos/${REPO}/statuses/${SHA}" \
-            -f state=success \
-            -f context=Validate \
-            -f description="All validation jobs completed successfully."
+          set -Eeuo pipefail
+          for result in \
+            "${VALIDATE_SYNTAX_RESULT}" \
+            "${TEST_INSTALL_MACOS_RESULT}" \
+            "${TEST_INSTALL_LINUX_RESULT}"; do
+            [[ "${result}" == "success" ]] || {
+              printf 'Required validation dependency ended with: %s\n' "${result}" >&2
+              exit 1
+            }
+          done
+          echo "✅ All validation jobs completed successfully."

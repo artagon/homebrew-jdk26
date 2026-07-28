@@ -19,3 +19,10 @@ jobs:
         run: |
           brew style Casks/jdk26ea.rb || true
           ruby -c Casks/jdk26ea.rb
+
+      - name: Audit formulas
+        run: |
+          brew style Formula/*.rb
+          for formula in Formula/*.rb; do
+            ruby -c "$formula"
+          done

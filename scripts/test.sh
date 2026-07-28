@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run local validation for the JDK 26 EA tap.
+# Run local validation for the legacy JDK 26 compatibility tap.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,6 +20,7 @@ abort() {
 }
 
 command -v brew >/dev/null 2>&1 || abort "Homebrew is required to run these tests."
+command -v bats >/dev/null 2>&1 || abort "bats-core is required to run these tests."
 
 cleanup_cmds=()
 register_cleanup() {
@@ -58,9 +59,12 @@ link_tap_to_repo() {
 }
 
 run_style_and_audit() {
+  log "Running compatibility contract tests"
+  bats "${ROOT}/tests/formula_contract.bats"
+
   log "Running brew style checks"
   brew style "${ROOT}/Casks/${FORMULA_NAME}.rb"
-  brew style "${ROOT}/Formula/${FORMULA_NAME}.rb"
+  brew style "${ROOT}"/Formula/*.rb
 
   log "Running brew audit for formula ${FORMULA_FULL}"
   brew audit --formula "${FORMULA_FULL}"

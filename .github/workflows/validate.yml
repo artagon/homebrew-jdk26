@@ -25,7 +25,7 @@ jobs:
       - name: Lint workflows and shell scripts
         run: |
           actionlint .github/workflows/*.yml
-          shellcheck scripts/test.sh scripts/update.sh tests/formula_contract.bats
+          shellcheck scripts/test.sh tests/formula_contract.bats
 
       - name: Validate cask syntax
         run: |

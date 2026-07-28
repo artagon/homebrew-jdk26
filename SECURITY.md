@@ -72,8 +72,8 @@ Normal pull-request validation does not build OpenJDK.
 
 - Formula source archives and boot JDK resources use immutable URLs and
   SHA-256 checksums.
-- Legacy binary updates validate the expected download host, checksum format,
-  and downloaded file before opening a pull request.
+- Legacy compatibility binaries are frozen to official JDK 26.0.2 GA archive
+  URLs and their published SHA-256 checksums.
 - Formula and cask changes run Ruby syntax checks, Homebrew style/audit checks,
   and compatibility tests.
 - Workflow YAML runs actionlint, ShellCheck, and executable security-contract

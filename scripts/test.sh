@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run local validation for the JDK 26 EA tap.
+# Run local validation for the legacy JDK 26 compatibility tap.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

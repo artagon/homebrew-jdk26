@@ -75,7 +75,7 @@ class WorkflowSecurityTest < Minitest::Test
     assert_includes install.fetch("run"), "actionlint"
     assert_includes install.fetch("run"), "shellcheck"
     assert_includes lint.fetch("run"), "actionlint .github/workflows/*.yml"
-    assert_includes lint.fetch("run"), "shellcheck scripts/test.sh scripts/update.sh tests/formula_contract.bats"
+    assert_includes lint.fetch("run"), "shellcheck scripts/test.sh tests/formula_contract.bats"
   end
 
   def test_every_action_reference_is_an_immutable_commit

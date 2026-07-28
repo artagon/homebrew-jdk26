@@ -15,7 +15,7 @@ new tokens. The existing `Artagon/jdk26ea` tap and packages remain compatible.
 | `openjdk-valhalla` | Alias of `openjdk-valhalla@28` | Current rolling Valhalla line |
 | `openjdk-valhalla@27` | OpenJDK tag `jep401ea3_branched` at `f9799f4c1a35` | Source line for the published JEP 401 EA3 milestone |
 | `openjdk-valhalla@28` | Valhalla `lworld` commit `f181286389fa` | Reviewed JDK 28 EA source snapshot |
-| `jdk26ea` | Existing OpenJDK 26 EA binaries | Backward compatibility; not a Valhalla release |
+| `jdk26ea` | OpenJDK 26.0.2 GA binaries | Backward-compatible token; not a Valhalla release |
 
 There is no `openjdk-valhalla@26` formula because no verified Project Valhalla
 26 milestone is available from the current official release surface. The
@@ -90,8 +90,9 @@ brew install --cask jdk26ea
 Existing formula installs remain under the Homebrew prefix. Existing cask
 installs remain at `/Library/Java/JavaVirtualMachines/jdk-26-ea.jdk`.
 
-The compatibility surface is frozen to the last published JDK 26 EA build. New
-Valhalla users should use versioned `openjdk-valhalla@N` formulae.
+The compatibility surface is frozen to the official JDK 26.0.2 GA archives.
+The token and cask installation path remain unchanged. New Valhalla users
+should use versioned `openjdk-valhalla@N` formulae.
 
 ## Bottles
 

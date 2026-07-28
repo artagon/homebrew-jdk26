@@ -78,8 +78,8 @@ local refactoring does not perform that external change.
 Backward compatibility means:
 
 - Existing `brew tap Artagon/jdk26ea` commands remain valid.
-- Existing `brew install jdk26ea` and `brew install --cask jdk26ea` commands
-  keep their current behavior.
+- Existing `brew install jdk26ea` and `brew install --cask jdk26ea` commands,
+  tokens, and installation locations remain valid.
 - Existing installations are not moved or relinked.
 - No legacy package is silently converted into a Valhalla package.
 

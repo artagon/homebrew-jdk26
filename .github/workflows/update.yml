@@ -1,9 +1,7 @@
-name: Update JDK 26 EA
+name: Legacy JDK 26 EA verified update
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 0 * * *'  # Daily at midnight UTC
 
 permissions:
   contents: write
@@ -94,19 +92,19 @@ jobs:
 
           rm -f "$page_file"
 
-          cat <<EOF >>"$GITHUB_OUTPUT"
-version=$VERSION
-build=$BUILD
-cask_version=${VERSION},${BUILD}
-url_mac_arm=$URL_MAC_ARM
-url_mac_intel=$URL_MAC_INTEL
-url_linux_arm=$URL_LINUX_ARM
-url_linux_x64=$URL_LINUX_X64
-sha_mac_arm=$SHA_MAC_ARM
-sha_mac_intel=$SHA_MAC_INTEL
-sha_linux_arm=$SHA_LINUX_ARM
-sha_linux_x64=$SHA_LINUX_X64
-EOF
+          {
+            printf 'version=%s\n' "$VERSION"
+            printf 'build=%s\n' "$BUILD"
+            printf 'cask_version=%s,%s\n' "$VERSION" "$BUILD"
+            printf 'url_mac_arm=%s\n' "$URL_MAC_ARM"
+            printf 'url_mac_intel=%s\n' "$URL_MAC_INTEL"
+            printf 'url_linux_arm=%s\n' "$URL_LINUX_ARM"
+            printf 'url_linux_x64=%s\n' "$URL_LINUX_X64"
+            printf 'sha_mac_arm=%s\n' "$SHA_MAC_ARM"
+            printf 'sha_mac_intel=%s\n' "$SHA_MAC_INTEL"
+            printf 'sha_linux_arm=%s\n' "$SHA_LINUX_ARM"
+            printf 'sha_linux_x64=%s\n' "$SHA_LINUX_X64"
+          } >>"$GITHUB_OUTPUT"
 
       - name: Update cask and formula files
         env:

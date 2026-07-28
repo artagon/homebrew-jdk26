@@ -73,8 +73,9 @@ linux_x64_url="${base_url}/openjdk-${version}_linux-x64_bin.tar.gz"
 get_remote_sha256() {
     local url="$1"
     local sha_url="${url}.sha256"
+    local sha
 
-    local sha=$(curl -fsSL "$sha_url" 2>/dev/null | awk '{print $1}')
+    sha=$(curl -fsSL "$sha_url" 2>/dev/null | awk '{print $1}')
 
     if [[ -z "$sha" || ! "$sha" =~ ^[a-f0-9]{64}$ ]]; then
         log_error "Failed to get valid SHA256 for $url"

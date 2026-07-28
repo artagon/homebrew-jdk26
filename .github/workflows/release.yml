@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
         with:
           fetch-depth: 0  # Fetch all history for changelog
+          persist-credentials: false
 
       - name: Set up Homebrew
         if: runner.os == 'Linux'
@@ -33,42 +34,42 @@ jobs:
         id: version
         run: |
           set -euo pipefail
-          VERSION=$(grep -oP 'version "\K[^"]+' Casks/jdk26ea.rb)
-          if [[ -z "$VERSION" ]]; then
+          version=$(grep -oP 'version "\K[^"]+' Casks/jdk26ea.rb)
+          if [[ -z "$version" ]]; then
             echo "Failed to extract version from Casks/jdk26ea.rb"
             exit 1
           fi
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          printf 'version=%s\n' "$version" >>"$GITHUB_OUTPUT"
 
           # Extract build number for changelog
-          BUILD=$(echo "$VERSION" | grep -oP '\+\K\d+')
-          if [[ -z "$BUILD" || ! "$BUILD" =~ ^[0-9]+$ ]]; then
-            echo "Failed to extract build number from version $VERSION"
+          build=$(echo "$version" | grep -oP '\+\K\d+')
+          if [[ -z "$build" || ! "$build" =~ ^[0-9]+$ ]]; then
+            echo "Failed to extract build number from version $version"
             exit 1
           fi
-          echo "build=$BUILD" >> $GITHUB_OUTPUT
+          printf 'build=%s\n' "$build" >>"$GITHUB_OUTPUT"
 
       - name: Check if tag exists
         id: check_tag
         run: |
           if git rev-parse "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
-            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "exists=true" >>"$GITHUB_OUTPUT"
           else
-            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "exists=false" >>"$GITHUB_OUTPUT"
           fi
 
       - name: Get previous version
         if: steps.check_tag.outputs.exists == 'false'
         id: prev_version
         run: |
-          PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
-          echo "tag=$PREV_TAG" >> $GITHUB_OUTPUT
+          prev_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          printf 'tag=%s\n' "$prev_tag" >>"$GITHUB_OUTPUT"
 
-          if [ -n "$PREV_TAG" ]; then
-            PREV_VERSION=$(echo "$PREV_TAG" | sed 's/^v//')
-            echo "version=$PREV_VERSION" >> $GITHUB_OUTPUT
+          if [[ -n "$prev_tag" ]]; then
+            prev_version="${prev_tag#v}"
+            printf 'version=%s\n' "$prev_version" >>"$GITHUB_OUTPUT"
           else
-            echo "version=none" >> $GITHUB_OUTPUT
+            echo "version=none" >>"$GITHUB_OUTPUT"
           fi
 
       - name: Generate changelog
@@ -88,7 +89,7 @@ jobs:
             echo 'changelog<<EOF'
             echo "$CHANGELOG"
             echo 'EOF'
-          } >> $GITHUB_OUTPUT
+          } >>"$GITHUB_OUTPUT"
 
       - name: Update README with current version
         if: steps.check_tag.outputs.exists == 'false'
@@ -155,12 +156,10 @@ jobs:
         if: steps.check_tag.outputs.exists == 'false'
         id: jdk_notes
         run: |
-          BUILD="${{ steps.version.outputs.build }}"
-
           # Try to fetch release notes (if available)
-          NOTES_URL="https://jdk.java.net/26/"
+          notes_url="https://jdk.java.net/26/"
 
-          echo "notes_url=$NOTES_URL" >> $GITHUB_OUTPUT
+          printf 'notes_url=%s\n' "$notes_url" >>"$GITHUB_OUTPUT"
 
       - name: Create Release
         if: steps.check_tag.outputs.exists == 'false'

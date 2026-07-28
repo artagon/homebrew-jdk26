@@ -1,9 +1,7 @@
-name: Auto Update JDK 26 EA
+name: Legacy JDK 26 EA update
 
 on:
-  schedule:
-    - cron: '0 6 * * *'  # Daily at 6 AM UTC
-  workflow_dispatch:  # Allow manual triggering
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -43,7 +41,7 @@ jobs:
           fi
 
           echo "Latest build: $build"
-          echo "build=$build" >> $GITHUB_OUTPUT
+          echo "build=$build" >>"$GITHUB_OUTPUT"
 
           # Get current version from cask
           current_version=$(grep -oP 'version "\K[^"]+' Casks/jdk26ea.rb)
@@ -55,13 +53,13 @@ jobs:
           fi
 
           echo "Current build: $current_build"
-          echo "current_build=$current_build" >> $GITHUB_OUTPUT
+          echo "current_build=$current_build" >>"$GITHUB_OUTPUT"
 
           if [ "$build" != "$current_build" ]; then
-            echo "needs_update=true" >> $GITHUB_OUTPUT
+            echo "needs_update=true" >>"$GITHUB_OUTPUT"
             echo "New version available!"
           else
-            echo "needs_update=false" >> $GITHUB_OUTPUT
+            echo "needs_update=false" >>"$GITHUB_OUTPUT"
             echo "Already up to date"
           fi
 
@@ -70,7 +68,7 @@ jobs:
         id: checksums
         run: |
           set -euo pipefail
-          build=${{ steps.fetch_version.outputs.build }}
+          build="${{ steps.fetch_version.outputs.build }}"
 
           # Create cache directory
           mkdir -p /tmp/jdk-downloads
@@ -115,8 +113,8 @@ jobs:
       - name: Update cask
         if: steps.fetch_version.outputs.needs_update == 'true'
         run: |
-          build=${{ steps.fetch_version.outputs.build }}
-          current_build=${{ steps.fetch_version.outputs.current_build }}
+          set -Eeuo pipefail
+          build="${{ steps.fetch_version.outputs.build }}"
 
           # Update Cask
           new_cask_version="26-ea+${build},${build}"
@@ -135,8 +133,9 @@ jobs:
       - name: Update formula
         if: steps.fetch_version.outputs.needs_update == 'true'
         run: |
-          build=${{ steps.fetch_version.outputs.build }}
-          current_build=${{ steps.fetch_version.outputs.current_build }}
+          set -Eeuo pipefail
+          build="${{ steps.fetch_version.outputs.build }}"
+          current_build="${{ steps.fetch_version.outputs.current_build }}"
 
           # Update Formula
           sed -i "s/26-ea+${current_build}/26-ea+${build}/g" Formula/jdk26ea.rb

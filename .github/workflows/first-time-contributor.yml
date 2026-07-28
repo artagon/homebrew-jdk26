@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check if first-time contributor
-        uses: actions/first-interaction@34f15e814fe6a2a25f9e1a0ca5cd8249ac4c4c74 # v1.3.0
+        uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           pr-message: |
